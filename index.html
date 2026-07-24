@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BALU STORE · Dashboard Ejecutivo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0B1120;
+            color: #F1F5F9;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .dashboard {
+            max-width: 1440px;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 48px;
+            padding: 28px 32px 40px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.04);
+            border: 1px solid rgba(45, 212, 191, 0.12);
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 28px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+        .glass:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(45, 212, 191, 0.18);
+            box-shadow: 0 8px 40px rgba(45, 212, 191, 0.04);
+            transform: translateY(-2px);
+        }
+
+        .nav-side {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            padding: 12px 6px;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 16px;
+            border-radius: 20px;
+            color: #94A3B8;
+            font-weight: 500;
+            font-size: 15px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: 1px solid transparent;
+            position: relative;
+        }
+        .nav-item i { font-size: 20px; width: 28px; color: #475569; }
+        .nav-item.active {
+            background: rgba(45, 212, 191, 0.08);
+            color: #2DD4BF;
+            border-color: rgba(45, 212, 191, 0.15);
+        }
+        .nav-item.active i { color: #2DD4BF; }
+        .nav-item:not(.active):hover {
+            background: rgba(255,255,255,0.03);
+            color: #E2E8F0;
+        }
+
+        .grid-main {
+            display: grid;
+            grid-template-columns: 80px 1fr;
+            gap: 24px;
+            margin-top: 4px;
+        }
+
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 8px 20px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            margin-bottom: 28px;
+        }
+        .header-left h1 { font-weight: 600; font-size: 22px; letter-spacing: -0.3px; color: #F8FAFC; }
+        .header-left span { color: #2DD4BF; }
+        .header-left .sub { font-size: 13px; color: #64748B; font-weight: 400; margin-top: 2px; }
+        .header-right { display: flex; align-items: center; gap: 18px; }
+        .date-picker {
+            background: rgba(255,255,255,0.03);
+            padding: 8px 16px 8px 14px;
+            border-radius: 60px;
+            border: 1px solid rgba(255,255,255,0.06);
+            font-size: 13px;
+            color: #CBD5E1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .date-picker:hover { background: rgba(255,255,255,0.06); }
+        .date-picker i { color: #2DD4BF; font-size: 14px; }
+        .badge-action {
+            background: rgba(45, 212, 191, 0.08);
+            padding: 8px 14px;
+            border-radius: 60px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #2DD4BF;
+            border: 1px solid rgba(45, 212, 191, 0.10);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .badge-action:hover {
+            background: rgba(45, 212, 191, 0.15);
+            transform: scale(1.02);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+        .kpi-card {
+            padding: 20px 22px;
+            border-radius: 28px;
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: all 0.2s;
+            cursor: pointer;
+            position: relative;
+        }
+        .kpi-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(45, 212, 191, 0.15);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+        }
+        .kpi-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #94A3B8;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: space-between;
+        }
+        .kpi-value {
+            font-size: 34px;
+            font-weight: 700;
+            color: #F8FAFC;
+            margin: 8px 0 4px;
+            letter-spacing: -0.5px;
+        }
+        .kpi-trend {
+            font-size: 13px;
+            color: #2DD4BF;
+            background: rgba(45, 212, 191, 0.06);
+            padding: 2px 12px 2px 8px;
+            border-radius: 40px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .alert-panel {
+            padding: 14px 22px;
+            border-radius: 60px;
+            background: rgba(255, 215, 0, 0.03);
+            border: 1px solid rgba(255, 215, 0, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+        .alert-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            color: #E2E8F0;
+            cursor: pointer;
+            padding: 4px 12px;
+            border-radius: 40px;
+            transition: 0.2s;
+        }
+        .alert-item:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        .alert-item i { color: #FBBF24; font-size: 18px; }
+        .alert-item strong { color: #F8FAFC; font-weight: 600; }
+
+        .chart-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+        .chart-box {
+            padding: 22px 24px 28px;
+            border-radius: 32px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+        .chart-box:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(45, 212, 191, 0.10);
+        }
+        .chart-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #E2E8F0;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .chart-title i { color: #475569; font-size: 14px; }
+
+        .area-line {
+            display: flex;
+            align-items: flex-end;
+            height: 100px;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .area-bar {
+            flex: 1;
+            background: linear-gradient(0deg, #2DD4BF, #1E3A8A);
+            height: calc(20% + 10% * var(--h, 1));
+            border-radius: 12px 12px 4px 4px;
+            min-height: 16px;
+            opacity: 0.7;
+            transition: 0.2s;
+            cursor: pointer;
+            position: relative;
+        }
+        .area-bar:hover { opacity: 1; transform: scaleY(1.02); }
+        .area-labels {
+            display: flex;
+            justify-content: space-around;
+            font-size: 11px;
+            color: #64748B;
+        }
+
+        .donut-sim {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        .donut {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: conic-gradient(#2DD4BF 0% 32%, #1E3A8A 32% 56%, #0EA5E9 56% 74%, #64748B 74% 88%, #475569 88% 100%);
+            box-shadow: 0 0 30px rgba(45, 212, 191, 0.1);
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .donut:hover { transform: scale(1.04); box-shadow: 0 0 50px rgba(45, 212, 191, 0.2); }
+        .donut-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 12px;
+            color: #CBD5E1;
+        }
+        .legend-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 4px;
+            margin-right: 8px;
+        }
+
+        .competitor-table {
+            width: 100%;
+            font-size: 13px;
+            border-collapse: collapse;
+        }
+        .competitor-table th {
+            text-align: left;
+            color: #64748B;
+            font-weight: 500;
+            padding: 6px 4px 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        .competitor-table td {
+            padding: 8px 4px 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+            color: #E2E8F0;
+        }
+        .competitor-table tr {
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .competitor-table tr:hover td {
+            color: #F8FAFC;
+            background: rgba(255,255,255,0.02);
+        }
+        .icon-indicator { color: #2DD4BF; }
+
+        .row-two {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .bottleneck-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .bottleneck-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 12px;
+            transition: 0.15s;
+        }
+        .bottleneck-item:hover {
+            background: rgba(255,255,255,0.02);
+        }
+        .bottleneck-item .label {
+            width: 140px;
+            font-size: 13px;
+            color: #CBD5E1;
+            flex-shrink: 0;
+        }
+        .bottleneck-item .bar-track {
+            flex: 1;
+            height: 8px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 40px;
+            overflow: hidden;
+        }
+        .bottleneck-item .bar-fill {
+            height: 100%;
+            border-radius: 40px;
+            background: linear-gradient(90deg, #1E3A8A, #2DD4BF);
+            width: 0%;
+        }
+
+        .stock-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .stock-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .stock-item:hover { color: #F8FAFC; }
+        .stock-item .name { color: #94A3B8; }
+        .stock-item .value { font-weight: 600; }
+        .stock-item .warning { color: #FBBF24; }
+        .stock-item .danger { color: #F87171; }
+
+        .gantt-sim {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 6px;
+        }
+        .gantt-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 12px;
+            color: #CBD5E1;
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 8px;
+            transition: 0.15s;
+        }
+        .gantt-row:hover { background: rgba(255,255,255,0.02); }
+        .gantt-row .task {
+            width: 130px;
+            flex-shrink: 0;
+        }
+        .gantt-row .bar {
+            flex: 1;
+            height: 10px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 40px;
+            overflow: hidden;
+        }
+        .gantt-row .bar .fill {
+            height: 100%;
+            border-radius: 40px;
+            background: #2DD4BF;
+        }
+
+        .footer-metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255,255,255,0.04);
+        }
+        .footer-item {
+            padding: 12px 16px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.04);
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .footer-item:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: rgba(45,212,191,0.1);
+        }
+        .footer-item .label { color: #64748B; font-size: 12px; }
+        .footer-item .value { font-weight: 600; font-size: 15px; color: #F8FAFC; }
+
+        /* Modal / overlay para detalles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: #1E293B;
+            border-radius: 32px;
+            padding: 32px 40px;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid rgba(45,212,191,0.15);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+            animation: fadeUp 0.3s ease;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-box h2 {
+            color: #2DD4BF;
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+        .modal-box p {
+            color: #CBD5E1;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        .modal-box .close-btn {
+            margin-top: 20px;
+            padding: 10px 24px;
+            background: rgba(45,212,191,0.1);
+            border: 1px solid rgba(45,212,191,0.2);
+            border-radius: 60px;
+            color: #2DD4BF;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .modal-box .close-btn:hover {
+            background: rgba(45,212,191,0.2);
+        }
+        .modal-box .detail-list {
+            list-style: none;
+            padding: 0;
+            margin: 12px 0;
+        }
+        .modal-box .detail-list li {
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            color: #E2E8F0;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .modal-box .detail-list li span:last-child { color: #2DD4BF; font-weight: 600; }
+
+        @media (max-width: 1000px) {
+            .grid-main { grid-template-columns: 1fr; }
+            .nav-side { flex-direction: row; flex-wrap: wrap; justify-content: center; padding: 0 0 12px 0; }
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .chart-row { grid-template-columns: 1fr; }
+            .row-two { grid-template-columns: 1fr; }
+            .footer-metrics { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 600px) {
+            .kpi-grid { grid-template-columns: 1fr; }
+            .header-bar { flex-direction: column; align-items: flex-start; gap: 12px; }
+            .footer-metrics { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- MODAL para detalles -->
+<div class="modal-overlay" id="detailModal">
+    <div class="modal-box">
+        <h2 id="modalTitle">Detalle</h2>
+        <div id="modalBody">
+            <p>Información detallada del elemento seleccionado.</p>
+        </div>
+        <button class="close-btn" onclick="closeModal()">Cerrar</button>
+    </div>
+</div>
+
+<div class="dashboard">
+    <!-- HEADER -->
+    <div class="header-bar">
+        <div class="header-left">
+            <h1><i class="fas fa-cube" style="color:#2DD4BF; margin-right: 12px;"></i>Balu <span>Store</span></h1>
+            <div class="sub">Observatorio de Operaciones · Executive Dashboard</div>
+        </div>
+        <div class="header-right">
+            <div class="date-picker" onclick="showDetail('Selector de Fecha','Puedes cambiar el rango de fechas para filtrar todos los datos del dashboard.')">
+                <i class="fas fa-calendar-alt"></i> Jul 2026 <i class="fas fa-chevron-down" style="font-size: 10px; opacity: 0.6;"></i>
+            </div>
+            <div class="badge-action" onclick="showDetail('Exportar Reporte','Genera un reporte en PDF con todos los indicadores y gráficos del dashboard.')">
+                <i class="fas fa-file-pdf" style="margin-right: 8px;"></i>Reporte
+            </div>
+            <div class="badge-action" onclick="showDetail('Actualizar Datos','Los datos se actualizarán con la información más reciente del sistema.')">
+                <i class="fas fa-sync-alt"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAV + CONTENIDO -->
+    <div class="grid-main">
+        <div class="nav-side">
+            <div class="nav-item active" onclick="showDetail('Resumen Ejecutivo','Vista general del negocio con los KPIs principales y tendencias.')">
+                <i class="fas fa-chart-pie"></i> <span class="nav-label">Resumen</span>
+            </div>
+            <div class="nav-item" onclick="showDetail('Análisis de Mercado','Segmentación de clientes, participación por producto y benchmark competitivo.')">
+                <i class="fas fa-users"></i> <span class="nav-label">Mercado</span>
+            </div>
+            <div class="nav-item" onclick="showDetail('Control Operativo','Cuellos de botella, estado de almacén y cronograma de mejoras.')">
+                <i class="fas fa-industry"></i> <span class="nav-label">Operaciones</span>
+            </div>
+            <div class="nav-item" onclick="showDetail('Proyecciones Financieras','Evolución de ventas, proyección de demanda y rendimiento esperado.')">
+                <i class="fas fa-coins"></i> <span class="nav-label">Finanzas</span>
+            </div>
+            <div class="nav-item" style="margin-top: 20px;" onclick="showDetail('Configuración','Ajustes del dashboard, temas y preferencias de visualización.')">
+                <i class="fas fa-cog"></i> <span class="nav-label">Ajustes</span>
+            </div>
+        </div>
+
+        <div>
+            <!-- KPI -->
+            <div class="kpi-grid">
+                <div class="kpi-card" onclick="showDetail('Ingresos Estimados','Ingresos mensuales: S/ 12,000 · +8.2% vs mes anterior<br><br>📊 Desglose:<br>• Piñatas: S/ 4,800<br>• Globos: S/ 2,880<br>• Decoración: S/ 2,160<br>• Dulceros: S/ 1,680<br>• Cotillón: S/ 480')">
+                    <div class="kpi-label"><span>Ingresos estimados</span> <i class="fas fa-arrow-up" style="color:#2DD4BF;"></i></div>
+                    <div class="kpi-value">S/ 12,000</div>
+                    <span class="kpi-trend"><i class="fas fa-arrow-up"></i> +8.2%</span>
+                </div>
+                <div class="kpi-card" onclick="showDetail('Pedidos en Curso','12 pedidos activos en producción.<br><br>📦 Detalle:<br>• Piñatas personalizadas: 5<br>• Decoraciones temáticas: 3<br>• Globos: 2<br>• Dulceros: 2')">
+                    <div class="kpi-label"><span>Pedidos en curso</span> <i class="fas fa-boxes"></i></div>
+                    <div class="kpi-value">12</div>
+                    <span class="kpi-trend" style="color:#FBBF24;"><i class="fas fa-clock"></i> +2 vs ayer</span>
+                </div>
+                <div class="kpi-card" onclick="showDetail('Satisfacción NPS','Net Promoter Score: 82 · +4 puntos vs trimestre anterior<br><br>⭐ Distribución:<br>• Promotores: 68%<br>• Pasivos: 22%<br>• Detractores: 10%')">
+                    <div class="kpi-label"><span>Satisfacción (NPS)</span> <i class="fas fa-star" style="color:#FBBF24;"></i></div>
+                    <div class="kpi-value">82</div>
+                    <span class="kpi-trend"><i class="fas fa-arrow-up"></i> +4 pts</span>
+                </div>
+                <div class="kpi-card" onclick="showDetail('Rotación de Inventario','Días promedio de rotación: 35 días · -2 días vs mes anterior<br><br>📦 Por producto:<br>• Cartón: 28 días<br>• Papel crepé: 32 días<br>• Silicona: 45 días<br>• Pinturas: 38 días')">
+                    <div class="kpi-label"><span>Rotación inventario</span> <i class="fas fa-rotate"></i></div>
+                    <div class="kpi-value">35</div>
+                    <span class="kpi-trend" style="color:#F87171;"><i class="fas fa-arrow-down"></i> -2 días</span>
+                </div>
+            </div>
+
+            <!-- Alertas -->
+            <div class="alert-panel">
+                <div class="alert-item" onclick="showDetail('Alerta de Stock','⚠️ Stock crítico detectado:<br><br>• Cartón: 250 pliegos (umbral 200) · ¡REPONER!<br>• Silicona: 20% (umbral 25%) · ¡REPONER!<br><br>📋 Acción recomendada: Realizar pedido urgente a proveedores.')">
+                    <i class="fas fa-triangle-exclamation"></i> <strong>Alerta stock crítico:</strong> Cartón (250 pliegos) · Umbral 200
+                </div>
+                <div class="alert-item" onclick="showDetail('Pico de Demanda','📅 Eventos próximos con alta demanda:<br><br>• Julio (Día del Niño): 2da semana<br>• Diciembre (Navidad): todo el mes<br>• Febrero (Carnaval): 1ra semana<br><br>📊 Preparar stock y personal extra.')">
+                    <i class="fas fa-calendar-check"></i> <strong>Pico de demanda:</strong> 2da semana de Julio (Día del Niño)
+                </div>
+                <div class="alert-item" onclick="showDetail('Mejora en Curso','🚀 Implementación QFD - Estado actual:<br><br>✅ Verificación completada<br>✅ Planificación completada<br>🔄 Clasificación de materiales (80%)<br>⏳ Reubicación (40%)<br>⏳ Señalización (15%)')">
+                    <i class="fas fa-bolt"></i> <strong>Mejora:</strong> Implementación QFD en curso
+                </div>
+            </div>
+
+            <!-- Gráficos principales -->
+            <div class="chart-row">
+                <div class="chart-box" onclick="showDetail('Evolución de Ventas','📈 Ventas mensuales (S/):<br><br>• Ene: 2,800<br>• Feb: 5,400 ↑<br>• Mar: 3,600<br>• Abr: 4,100<br>• May: 6,200 ↑<br>• Jun: 7,500 ↑<br>• Jul: 4,800 (proyección)<br><br>📊 Tendencia: +168% vs inicio de año.')">
+                    <div class="chart-title">Evolución de ventas (últimos 6 meses) <i class="fas fa-chart-line"></i></div>
+                    <div class="area-chart">
+                        <div class="area-line">
+                            <div class="area-bar" style="--h: 2.5;" onclick="event.stopPropagation();showDetail('Enero','Ventas: S/ 2,800 · Inicio de año con demanda moderada.')"></div>
+                            <div class="area-bar" style="--h: 5.0; background: linear-gradient(0deg, #2DD4BF, #0EA5E9);" onclick="event.stopPropagation();showDetail('Febrero','Ventas: S/ 5,400 · Pico por Carnaval y celebraciones.')"></div>
+                            <div class="area-bar" style="--h: 3.2;" onclick="event.stopPropagation();showDetail('Marzo','Ventas: S/ 3,600 · Mes de recuperación post-carnaval.')"></div>
+                            <div class="area-bar" style="--h: 3.8;" onclick="event.stopPropagation();showDetail('Abril','Ventas: S/ 4,100 · Demanda estable.')"></div>
+                            <div class="area-bar" style="--h: 5.6; background: linear-gradient(0deg, #2DD4BF, #0EA5E9);" onclick="event.stopPropagation();showDetail('Mayo','Ventas: S/ 6,200 · Pico por Día de la Madre.')"></div>
+                            <div class="area-bar" style="--h: 6.8; background: linear-gradient(0deg, #2DD4BF, #0EA5E9);" onclick="event.stopPropagation();showDetail('Junio','Ventas: S/ 7,500 · Máximo histórico, preparación para Día del Niño.')"></div>
+                            <div class="area-bar" style="--h: 4.2;" onclick="event.stopPropagation();showDetail('Julio (proy)','Ventas proyectadas: S/ 4,800 · Inicio de temporada alta.')"></div>
+                        </div>
+                        <div class="area-labels">
+                            <span>Ene</span><span>Feb</span><span>Mar</span><span>Abr</span><span>May</span><span>Jun</span><span>Jul</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-box" onclick="showDetail('Participación por Producto','📊 Distribución de ventas por categoría:<br><br>• Piñatas personalizadas: 32% (S/ 3,840)<br>• Globos: 24% (S/ 2,880)<br>• Decoraciones temáticas: 18% (S/ 2,160)<br>• Dulceros: 14% (S/ 1,680)<br>• Cotillón: 12% (S/ 1,440)')">
+                    <div class="chart-title">Participación por producto <i class="fas fa-circle"></i></div>
+                    <div class="donut-sim">
+                        <div class="donut" onclick="event.stopPropagation();showDetail('Distribución','Piñatas 32% · Globos 24% · Decoración 18% · Dulceros 14% · Cotillón 12%')"></div>
+                        <div class="donut-legend">
+                            <span onclick="event.stopPropagation();showDetail('Piñatas','32% de las ventas · S/ 3,840 mensuales<br>Producto estrella con alta personalización.')"><span class="legend-dot" style="background:#2DD4BF;"></span>Piñatas 32%</span>
+                            <span onclick="event.stopPropagation();showDetail('Globos','24% de las ventas · S/ 2,880 mensuales<br>Alta demanda en cumpleaños.')"><span class="legend-dot" style="background:#1E3A8A;"></span>Globos 24%</span>
+                            <span onclick="event.stopPropagation();showDetail('Decoración','18% de las ventas · S/ 2,160 mensuales<br>Temáticas variadas para eventos.')"><span class="legend-dot" style="background:#0EA5E9;"></span>Decorac. 18%</span>
+                            <span onclick="event.stopPropagation();showDetail('Dulceros','14% de las ventas · S/ 1,680 mensuales<br>Detalles para invitados.')"><span class="legend-dot" style="background:#64748B;"></span>Dulceros 14%</span>
+                            <span onclick="event.stopPropagation();showDetail('Cotillón','12% de las ventas · S/ 1,440 mensuales<br>Accesorios para fiestas.')"><span class="legend-dot" style="background:#475569;"></span>Cotillón 12%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Benchmark + Proyección -->
+            <div class="chart-row">
+                <div class="chart-box" onclick="showDetail('Benchmark Competitivo','Análisis comparativo con la competencia local:<br><br>🏆 Ventajas de Balu Store:<br>• Diseño personalizado: superior<br>• Atención al cliente: superior<br><br>📈 Oportunidades de mejora:<br>• Velocidad de entrega: igualar a Party Store<br>• Precio: competir con Mundo Fiesta')">
+                    <div class="chart-title">Benchmark competitivo <i class="fas fa-arrow-right-arrow-left"></i></div>
+                    <table class="competitor-table">
+                        <thead><tr><th>Competidor</th><th>Especialidad</th><th>Precio</th><th>Diseño</th><th>Velocidad</th></tr></thead>
+                        <tbody>
+                            <tr onclick="event.stopPropagation();showDetail('Party Store Huánuco','Decoración · Precio igual · Diseño inferior · Velocidad superior<br><br>📊 Estrategia: mejorar velocidad de entrega.')">
+                                <td>Party Store Huánuco</td><td>Decoración</td><td><span class="icon-indicator">=</span></td><td><span style="color:#F87171;">▼</span></td><td><span class="icon-indicator">▲</span></td>
+                            </tr>
+                            <tr onclick="event.stopPropagation();showDetail('Mundo Fiesta','Piñatas · Precio inferior · Diseño igual · Velocidad igual<br><br>📊 Estrategia: diferenciar por calidad y personalización.')">
+                                <td>Mundo Fiesta</td><td>Piñatas</td><td><span style="color:#F87171;">▼</span></td><td><span class="icon-indicator">=</span></td><td><span class="icon-indicator">=</span></td>
+                            </tr>
+                            <tr onclick="event.stopPropagation();showDetail('Fantasy Eventos','Decoración Integral · Precio superior · Diseño superior · Velocidad inferior<br><br>📊 Estrategia: mantener calidad de diseño y mejorar tiempos.')">
+                                <td>Fantasy Eventos</td><td>Decoración Integral</td><td><span class="icon-indicator">▲</span></td><td><span class="icon-indicator">▲</span></td><td><span style="color:#F87171;">▼</span></td>
+                            </tr>
+                            <tr onclick="event.stopPropagation();showDetail('Piñatería Colorín','Artículos infantiles · Precio igual · Diseño inferior · Velocidad superior<br><br>📊 Estrategia: mejorar calidad de diseño y materiales.')">
+                                <td>Piñatería Colorín</td><td>Artículos infantiles</td><td><span class="icon-indicator">=</span></td><td><span style="color:#F87171;">▼</span></td><td><span class="icon-indicator">▲</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div style="font-size: 11px; color:#475569; margin-top: 10px;"><i class="fas fa-circle" style="color:#2DD4BF; font-size: 8px;"></i> ▲ mejor que Balu · ▼ peor · = igual</div>
+                </div>
+                <div class="chart-box" onclick="showDetail('Proyección de Demanda','📈 Crecimiento proyectado de pedidos:<br><br>• 2026: 1,320 pedidos<br>• 2027: 1,470 (+11.4%)<br>• 2028: 1,640 (+11.6%)<br>• 2029: 1,820 (+11.0%)<br>• 2030: 2,020 (+11.0%)<br><br>📊 Crecimiento acumulado: +53% en 5 años.')">
+                    <div class="chart-title">Proyección de demanda (5 años) <i class="fas fa-arrow-trend-up"></i></div>
+                    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px;">
+                        <div onclick="event.stopPropagation();showDetail('2026','Pedidos: 1,320 · Año base')">
+                            <span style="color:#94A3B8; font-size:13px;">2026</span> <span style="float:right; font-weight:600;">1,320</span>
+                            <div style="height:4px; background:#1E3A8A; width:65%; border-radius:8px; margin-top:4px;"></div>
+                        </div>
+                        <div onclick="event.stopPropagation();showDetail('2027','Pedidos: 1,470 · Crecimiento +11.4%')">
+                            <span style="color:#94A3B8; font-size:13px;">2027</span> <span style="float:right; font-weight:600;">1,470</span>
+                            <div style="height:4px; background:#1E3A8A; width:72%; border-radius:8px; margin-top:4px;"></div>
+                        </div>
+                        <div onclick="event.stopPropagation();showDetail('2028','Pedidos: 1,640 · Crecimiento +11.6%')">
+                            <span style="color:#94A3B8; font-size:13px;">2028</span> <span style="float:right; font-weight:600;">1,640</span>
+                            <div style="height:4px; background:#0EA5E9; width:80%; border-radius:8px; margin-top:4px;"></div>
+                        </div>
+                        <div onclick="event.stopPropagation();showDetail('2029','Pedidos: 1,820 · Crecimiento +11.0%')">
+                            <span style="color:#94A3B8; font-size:13px;">2029</span> <span style="float:right; font-weight:600;">1,820</span>
+                            <div style="height:4px; background:#2DD4BF; width:89%; border-radius:8px; margin-top:4px;"></div>
+                        </div>
+                        <div onclick="event.stopPropagation();showDetail('2030','Pedidos: 2,020 · Crecimiento +11.0% · Meta alcanzable')">
+                            <span style="color:#94A3B8; font-size:13px;">2030</span> <span style="float:right; font-weight:600;">2,020</span>
+                            <div style="height:4px; background:#2DD4BF; width:98%; border-radius:8px; margin-top:4px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cuellos de botella + Almacén -->
+            <div class="row-two">
+                <div class="chart-box" onclick="showDetail('Cuellos de Botella QFD','📊 Prioridad de procesos según impacto en calidad:<br><br>🔴 Elaboración: 245 · CRÍTICO<br>🟠 Decoración: 220 · ALTO<br>🟡 Diseño personalizado: 190 · ALTO<br>🟢 Recepción: 160 · MEDIO<br>🔵 Almacenamiento: 135 · MEDIO<br>⚪ Entrega: 118 · BAJO<br><br>💡 Enfoque: Mejorar elaboración y decoración primero.')">
+                    <div class="chart-title">Cuellos de botella (QFD) <i class="fas fa-bottle-water"></i></div>
+                    <div class="bottleneck-bar">
+                        <div class="bottleneck-item" onclick="event.stopPropagation();showDetail('Elaboración','Prioridad 245 · Proceso crítico<br>📌 Acción: optimizar flujo de trabajo y ergonomía.')">
+                            <span class="label">Elaboración</span>
+                            <div class="bar-track"><div class="bar-fill" style="width:95%;"></div></div>
+                            <span style="color:#2DD4BF; font-weight:600;">245</span>
+                        </div>
+                        <div class="bottleneck-item" onclick="event.stopPropagation();showDetail('Decoración','Prioridad 220 · Alto impacto<br>📌 Acción: mejorar estación de acabados.')">
+                            <span class="label">Decoración</span>
+                            <div class="bar-track"><div class="bar-fill" style="width:85%;"></div></div>
+                            <span style="color:#2DD4BF; font-weight:600;">220</span>
+                        </div>
+                        <div class="bottleneck-item" onclick="event.stopPropagation();showDetail('Diseño Personalizado','Prioridad 190 · Diferenciador clave<br>📌 Acción: capacitar en diseño y agilizar procesos.')">
+                            <span class="label">Diseño personalizado</span>
+                            <div class="bar-track"><div class="bar-fill" style="width:73%;"></div></div>
+                            <span style="color:#CBD5E1; font-weight:600;">190</span>
+                        </div>
+                        <div class="bottleneck-item" onclick="event.stopPropagation();showDetail('Recepción','Prioridad 160 · Mejorable<br>📌 Acción: digitalizar registro de pedidos.')">
+                            <span class="label">Recepción</span>
+                            <div class="bar-track"><div class="bar-fill" style="width:62%;"></div></div>
+                            <span style="color:#64748B;">160</span>
+                        </div>
+                        <div class="bottleneck-item" onclick="event.stopPropagation();showDetail('Almacenamiento','Prioridad 135 · Organización clave<br>📌 Acción: implementar catálogo digital.')">
+                            <span class="label">Almacenamiento</span>
+                            <div class="bar-track"><div class="bar-fill" style="width:52%;"></div></div>
+                            <span style="color:#64748B;">135</span>
+                        </div>
+                        <div class="bottleneck-item" onclick="event.stopPropagation();showDetail('Entrega','Prioridad 118 · Menor impacto<br>📌 Acción: optimizar zona de entrega.')">
+                            <span class="label">Entrega</span>
+                            <div class="bar-track"><div class="bar-fill" style="width:45%;"></div></div>
+                            <span style="color:#64748B;">118</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-box" onclick="showDetail('Estado de Almacén','📦 Nivel de stock de materiales:<br><br>✅ Cartón: 85% · OK<br>⚠️ Papel crepé: 60% · Vigilar<br>🔴 Silicona: 20% · ¡URGENTE REPONER!<br>⚠️ Pinturas: 40% · Vigilar<br><br>📋 Acción: Realizar pedido de silicona y pinturas.')">
+                    <div class="chart-title">Estado de almacén <i class="fas fa-warehouse"></i></div>
+                    <div class="stock-grid">
+                        <div>
+                            <div class="stock-item" onclick="event.stopPropagation();showDetail('Cartón','Stock: 85% · 250 pliegos<br>✅ Nivel óptimo')">
+                                <span class="name">Cartón</span><span class="value" style="color:#2DD4BF;">85%</span>
+                            </div>
+                            <div style="height:3px; background:#2DD4BF; width:85%; border-radius:8px;"></div>
+                        </div>
+                        <div>
+                            <div class="stock-item" onclick="event.stopPropagation();showDetail('Papel Crepé','Stock: 60% · 270 rollos<br>⚠️ Vigilar nivel')">
+                                <span class="name">Papel crepé</span><span class="value" style="color:#FBBF24;">60%</span>
+                            </div>
+                            <div style="height:3px; background:#FBBF24; width:60%; border-radius:8px;"></div>
+                        </div>
+                        <div>
+                            <div class="stock-item" onclick="event.stopPropagation();showDetail('Silicona','Stock: 20% · 24 barras<br>🔴 ¡URGENTE! Reponer inmediatamente')">
+                                <span class="name">Silicona</span><span class="value" style="color:#F87171;">20%</span>
+                            </div>
+                            <div style="height:3px; background:#F87171; width:20%; border-radius:8px;"></div>
+                        </div>
+                        <div>
+                            <div class="stock-item" onclick="event.stopPropagation();showDetail('Pinturas','Stock: 40% · 24 litros<br>⚠️ Vigilar nivel')">
+                                <span class="name">Pinturas</span><span class="value" style="color:#FBBF24;">40%</span>
+                            </div>
+                            <div style="height:3px; background:#FBBF24; width:40%; border-radius:8px;"></div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 14px; font-size: 12px; color:#64748B;" onclick="showDetail('Alerta de Stock','🔴 Silicona por debajo del 25% · ¡REPONER URGENTE!<br>📦 También vigilar: Pinturas (40%) y Papel crepé (60%)')">
+                        <i class="fas fa-circle" style="color:#F87171; font-size: 8px;"></i> Alerta: silicona por debajo del 25%
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gantt + Rendimiento -->
+            <div class="row-two">
+                <div class="chart-box" onclick="showDetail('Cronograma de Implementación','📋 Estado de las mejoras en disposición de planta:<br><br>✅ Verificación · COMPLETADO<br>✅ Planificación · COMPLETADO<br>🔄 Clasificación de materiales · 80%<br>⏳ Reubicación de mobiliario · 40%<br>⏳ Señalización · 15%<br>⏳ Puesta en marcha · 5%<br><br>📅 Progreso general: 45% completado.')">
+                    <div class="chart-title">Cronograma de implementación <i class="fas fa-tasks"></i></div>
+                    <div class="gantt-sim">
+                        <div class="gantt-row" onclick="event.stopPropagation();showDetail('Verificación','✅ Completado · Medición de espacios y planificación inicial.')">
+                            <span class="task">Verificación</span>
+                            <div class="bar"><div class="fill" style="width:100%;"></div></div>
+                            <span style="color:#2DD4BF;">✓</span>
+                        </div>
+                        <div class="gantt-row" onclick="event.stopPropagation();showDetail('Planificación','✅ Completado · Diseño de distribución y asignación de áreas.')">
+                            <span class="task">Planificación</span>
+                            <div class="bar"><div class="fill" style="width:100%;"></div></div>
+                            <span style="color:#2DD4BF;">✓</span>
+                        </div>
+                        <div class="gantt-row" onclick="event.stopPropagation();showDetail('Clasificación','🔄 En progreso · 80% completado<br>Clasificando materiales por tipo y frecuencia de uso.')">
+                            <span class="task">Clasificación</span>
+                            <div class="bar"><div class="fill" style="width:80%;"></div></div>
+                            <span style="color:#FBBF24;">en curso</span>
+                        </div>
+                        <div class="gantt-row" onclick="event.stopPropagation();showDetail('Reubicación','⏳ En progreso · 40% completado<br>Reubicando mobiliario según nueva distribución.')">
+                            <span class="task">Reubicación</span>
+                            <div class="bar"><div class="fill" style="width:40%;"></div></div>
+                        </div>
+                        <div class="gantt-row" onclick="event.stopPropagation();showDetail('Señalización','⏳ En progreso · 15% completado<br>Instalando señalización de áreas y circulación.')">
+                            <span class="task">Señalización</span>
+                            <div class="bar"><div class="fill" style="width:15%;"></div></div>
+                        </div>
+                        <div class="gantt-row" onclick="event.stopPropagation();showDetail('Puesta en Marcha','⏳ En progreso · 5% completado<br>Pruebas iniciales de flujo y ajustes finales.')">
+                            <span class="task">Puesta en marcha</span>
+                            <div class="bar"><div class="fill" style="width:5%;"></div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-box" onclick="showDetail('Rendimiento Esperado','📊 Comparativa de tiempos operativos:<br><br>⏱️ Atención al cliente: 8 min → 5 min (-37.5%)<br>⏱️ Búsqueda de materiales: 10 min → 4 min (-60%)<br>⏱️ Desplazamiento trabajador: 12 min → 6 min (-50%)<br><br>🚀 Mejora global estimada: -40% en tiempos operativos<br>💡 Impacto: Mayor satisfacción y productividad.')">
+                    <div class="chart-title">Rendimiento esperado <i class="fas fa-gauge-high"></i></div>
+                    <div class="metric-compare" onclick="event.stopPropagation();showDetail('Atención al Cliente','Antes: 8 min · Después: 5 min<br>📉 Reducción del 37.5% · Mejora significativa')">
+                        <span class="before">Tiempo atención cliente</span>
+                        <span><span class="before">8 min</span> ➔ <span class="after">5 min</span></span>
+                    </div>
+                    <div class="metric-compare" onclick="event.stopPropagation();showDetail('Búsqueda de Materiales','Antes: 10 min · Después: 4 min<br>📉 Reducción del 60% · Gran mejora en eficiencia')">
+                        <span class="before">Búsqueda de materiales</span>
+                        <span><span class="before">10 min</span> ➔ <span class="after">4 min</span></span>
+                    </div>
+                    <div class="metric-compare" onclick="event.stopPropagation();showDetail('Desplazamiento','Antes: 12 min · Después: 6 min<br>📉 Reducción del 50% · Flujo más eficiente')">
+                        <span class="before">Desplazamiento trabajador</span>
+                        <span><span class="before">12 min</span> ➔ <span class="after">6 min</span></span>
+                    </div>
+                    <div style="margin-top: 14px; padding: 10px 14px; background: rgba(45,212,191,0.04); border-radius: 20px; border-left: 3px solid #2DD4BF;" onclick="showDetail('Mejora Global','🚀 Mejora estimada: -40% en tiempos operativos<br>💡 Beneficios:<br>• Mayor productividad<br>• Mejor satisfacción del cliente<br>• Reducción de costos operativos')">
+                        <span style="font-size: 13px; color:#CBD5E1;">🚀 Mejora estimada: <strong style="color:#2DD4BF;">-40%</strong> en tiempos operativos</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="footer-metrics">
+                <div class="footer-item" onclick="showDetail('Ticket Promedio','Gasto promedio por cliente: S/ 95<br><br>📊 Desglose:<br>• Piñatas: S/ 120<br>• Decoración: S/ 95<br>• Globos: S/ 65<br>• Dulceros: S/ 45<br>• Cotillón: S/ 30')">
+                    <span class="label">Ticket promedio</span>
+                    <span class="value">S/ 95</span>
+                </div>
+                <div class="footer-item" onclick="showDetail('Clientes Recurrentes','58% de los clientes repiten compra<br><br>📊 Frecuencia:<br>• Mensual: 15%<br>• Trimestral: 25%<br>• Semestral: 18%<br>• Anual: 42%')">
+                    <span class="label">Clientes recurrentes</span>
+                    <span class="value">58%</span>
+                </div>
+                <div class="footer-item" onclick="showDetail('Área Requerida','Espacio necesario según estudio: 24.5 m²<br><br>📐 Distribución:<br>• Producción: 7.41 m²<br>• Almacén: 6.24 m²<br>• Atención: 6.15 m²<br>• Circulación: 4.7 m²')">
+                    <span class="label">Área requerida</span>
+                    <span class="value">24.5 m²</span>
+                </div>
+                <div class="footer-item" onclick="showDetail('Eficiencia Operativa','📊 Índice de eficiencia global: 78%<br><br>📈 Metas 2026:<br>• Eficiencia actual: 78%<br>• Meta: 85%<br>• Potencial: 92% con mejoras')">
+                    <span class="label">Eficiencia operativa</span>
+                    <span class="value">78%</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    function showDetail(title, content) {
+        document.getElementById('modalTitle').innerHTML = title;
+        document.getElementById('modalBody').innerHTML = '<p>' + content + '</p>';
+        document.getElementById('detailModal').classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('detailModal').classList.remove('active');
+    }
+
+    // Cerrar modal al hacer clic fuera
+    document.getElementById('detailModal').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+
+    // Cerrar con tecla ESC
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeModal();
+    });
+</script>
+
+</body>
+</html>
